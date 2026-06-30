@@ -18,6 +18,28 @@ endif()
 
 find_package(Python REQUIRED COMPONENTS Development)
 
+set(MOONRAY_SDR_PXR_PYTHON_LIB "")
+set(_moonraySdrPxrLibPrefixes "")
+if (DEFINED PXR_LIB_PREFIX)
+    list(APPEND _moonraySdrPxrLibPrefixes "${PXR_LIB_PREFIX}")
+endif()
+if (DEFINED ENV{PXR_LIB_PREFIX})
+    list(APPEND _moonraySdrPxrLibPrefixes "$ENV{PXR_LIB_PREFIX}")
+endif()
+foreach(_pxrLibPrefix IN LISTS _moonraySdrPxrLibPrefixes)
+    if (NOT MOONRAY_SDR_PXR_PYTHON_LIB AND
+        EXISTS "${_pxrLibPrefix}/libpxr_python.dylib")
+        set(MOONRAY_SDR_PXR_PYTHON_LIB
+            "${_pxrLibPrefix}/libpxr_python.dylib")
+    endif()
+endforeach()
+if (MOONRAY_SDR_PXR_PYTHON_LIB)
+    message(STATUS "MoonRay SDR: using PXR Python library: ${MOONRAY_SDR_PXR_PYTHON_LIB}")
+    add_library(MoonRaySdrPxrPython SHARED IMPORTED GLOBAL)
+    set_target_properties(MoonRaySdrPxrPython PROPERTIES
+        IMPORTED_LOCATION "${MOONRAY_SDR_PXR_PYTHON_LIB}")
+endif()
+
 add_subdirectory(moonrayShaderDiscovery)
 add_subdirectory(moonrayShaderParser)
 

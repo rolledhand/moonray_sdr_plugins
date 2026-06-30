@@ -26,6 +26,7 @@ target_link_libraries(${component}
     PUBLIC
         # pxr
         ar ndr sdr
+        $<$<TARGET_EXISTS:MoonRaySdrPxrPython>:MoonRaySdrPxrPython>
         Boost::headers
         # Python::Module
 )
